@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    # Abort a transaction that stays open and idle for over 60 s
+    # (dropped client, forgotten commit), so it does not hold locks.
+    command: ["postgres", "-c", "idle_in_transaction_session_timeout=60s"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set it in the env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in the env file}
+      POSTGRES_DB: ${POSTGRES_DB:?set it in the env file}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s3:
+    image: pgsty/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?set it in the env file}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set it in the env file}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    ports:
+      - "${BACKEND_PORT:-8030}:8000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      S3_ENDPOINT: http://s3:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:?set it in the env file}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?set it in the env file}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  s3_data:
