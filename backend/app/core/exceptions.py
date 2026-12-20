@@ -19,3 +19,11 @@ class NotFoundError(AppError):
 
 class ConflictError(AppError):
     message = "Conflict"
+
+
+class PayloadTooLargeError(AppError):
+    message = "Payload too large"
+
+
+class UnsupportedMediaTypeError(AppError):
+    message = "Unsupported media type"

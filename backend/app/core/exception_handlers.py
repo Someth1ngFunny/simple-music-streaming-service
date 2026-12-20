@@ -6,7 +6,9 @@ from app.core.exceptions import (
     ConflictError,
     ForbiddenError,
     NotFoundError,
+    PayloadTooLargeError,
     UnauthorizedError,
+    UnsupportedMediaTypeError,
 )
 
 STATUS_CODES: dict[type[AppError], int] = {
@@ -14,6 +16,8 @@ STATUS_CODES: dict[type[AppError], int] = {
     ForbiddenError: 403,
     NotFoundError: 404,
     ConflictError: 409,
+    PayloadTooLargeError: 413,
+    UnsupportedMediaTypeError: 415,
 }
 
 

@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password
+from app.infrastructure.db.errors import violated_constraint
 from app.infrastructure.db.models import User
 from app.modules.users.entity import UserCreate, UserUpdate
 from app.modules.users.exceptions import EmailAlreadyTakenError, UserNotFoundError
@@ -54,6 +55,6 @@ class UserService:
             yield
         except IntegrityError as error:
             await self.session.rollback()
-            if error.orig.diag.constraint_name == "uq_users_email":
+            if violated_constraint(error) == "uq_users_email":
                 raise EmailAlreadyTakenError from error
             raise

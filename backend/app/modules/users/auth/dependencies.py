@@ -1,13 +1,14 @@
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Cookie, Depends, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.db.models import User
+from app.infrastructure.db.models import User, UserRole
 from app.infrastructure.db.session import get_session
 from app.infrastructure.redis.session import redis_client
-from app.modules.users.auth.exceptions import NotAuthenticatedError
+from app.modules.users.auth.exceptions import NotAuthenticatedError, PermissionDeniedError
 from app.modules.users.auth.service import AuthService
 from app.modules.users.auth.types import ClientInfo, CurrentSession
 
@@ -53,3 +54,15 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 ClientInfoDep = Annotated[ClientInfo, Depends(get_client_info)]
 CurrentSessionDep = Annotated[CurrentSession, Depends(get_current_session)]
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+def require_roles(*roles: UserRole) -> Callable[[User], Awaitable[User]]:
+    async def dependency(user: CurrentUserDep) -> User:
+        if user.role not in roles:
+            raise PermissionDeniedError
+        return user
+
+    return dependency
+
+
+AdminDep = Annotated[User, Depends(require_roles(UserRole.ADMIN))]

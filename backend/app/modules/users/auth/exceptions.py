@@ -9,6 +9,10 @@ class InvalidCredentialsError(UnauthorizedError):
     message = "Invalid email or password"
 
 
+class PermissionDeniedError(ForbiddenError):
+    message = "Insufficient permissions"
+
+
 class WrongPasswordError(ForbiddenError):
     message = "Wrong password"
 
