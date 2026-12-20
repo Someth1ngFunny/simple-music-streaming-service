@@ -15,7 +15,7 @@ class Album(Base):
     artist_id: Mapped[int] = mapped_column(
         ForeignKey("artists.id", ondelete="RESTRICT"), index=True
     )
-    cover_file_id: Mapped[int | None] = mapped_column(
+    image_file_id: Mapped[int | None] = mapped_column(
         ForeignKey("files.id", ondelete="SET NULL")
     )
     name: Mapped[str] = mapped_column(String(200))
@@ -24,4 +24,4 @@ class Album(Base):
     )
 
     artist: Mapped[Artist] = relationship(lazy="raise")
-    cover: Mapped[File | None] = relationship(lazy="raise")
+    image: Mapped[File | None] = relationship(lazy="raise")

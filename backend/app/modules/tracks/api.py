@@ -62,3 +62,15 @@ async def update_track(
 @router.delete("/{track_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_track(track_id: int, tracks: TrackServiceDep, admin: AdminDep) -> None:
     await tracks.delete(track_id)
+
+
+@router.put("/{track_id}/image")
+async def set_track_image(
+    track_id: int, file: UploadFile, tracks: TrackServiceDep, admin: AdminDep
+) -> TrackRead:
+    return TrackRead.model_validate(await tracks.set_image(track_id, file.file))
+
+
+@router.delete("/{track_id}/image")
+async def remove_track_image(track_id: int, tracks: TrackServiceDep, admin: AdminDep) -> TrackRead:
+    return TrackRead.model_validate(await tracks.remove_image(track_id))

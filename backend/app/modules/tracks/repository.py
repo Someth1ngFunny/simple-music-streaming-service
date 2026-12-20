@@ -4,11 +4,19 @@ from sqlalchemy import Select, exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.infrastructure.db.models import Track, TrackArtist, TrackFile, TrackStatus, track_genres
+from app.infrastructure.db.models import (
+    Album,
+    Track,
+    TrackArtist,
+    TrackFile,
+    TrackStatus,
+    track_genres,
+)
 from app.modules.tracks.types import GenreMatch, TrackFilters
 
 LOAD_RELATIONS = (
-    selectinload(Track.album),
+    selectinload(Track.image),
+    selectinload(Track.album).selectinload(Album.image),
     selectinload(Track.artists).selectinload(TrackArtist.artist),
     selectinload(Track.genres),
     selectinload(Track.files).selectinload(TrackFile.file),

@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.modules.artists.entity import ArtistRead
+from app.modules.files.entity import ImageUrl
 
 AlbumName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -23,5 +24,6 @@ class AlbumRead(BaseModel):
 
     id: int
     name: str
+    image_url: ImageUrl
     artist: ArtistRead
     created_at: datetime

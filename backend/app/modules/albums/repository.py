@@ -4,7 +4,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.infrastructure.db.models import Album
+from app.infrastructure.db.models import Album, Artist
+
+LOAD_RELATIONS = (
+    selectinload(Album.artist).selectinload(Artist.image),
+    selectinload(Album.image),
+)
 
 
 class AlbumRepository:
@@ -12,14 +17,16 @@ class AlbumRepository:
         self.session = session
 
     async def get_by_id(self, album_id: int) -> Album | None:
-        return await self.session.get(Album, album_id, options=[selectinload(Album.artist)])
+        return await self.session.get(
+            Album, album_id, options=LOAD_RELATIONS, populate_existing=True
+        )
 
     async def list(
         self, artist_id: int | None, search: str | None, limit: int, offset: int
     ) -> Sequence[Album]:
         query = (
             select(Album)
-            .options(selectinload(Album.artist))
+            .options(*LOAD_RELATIONS)
             .order_by(Album.name, Album.id)
             .limit(limit)
             .offset(offset)

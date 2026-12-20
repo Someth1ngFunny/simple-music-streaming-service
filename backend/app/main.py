@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
 from app.infrastructure.db.session import close_engine
 from app.infrastructure.redis.session import close_redis, redis_client
-from app.infrastructure.s3.session import ensure_bucket
+from app.infrastructure.s3.session import ensure_buckets
 from app.modules.albums.api import router as albums_router
 from app.modules.artists.api import router as artists_router
 from app.modules.genres.api import router as genres_router
@@ -22,7 +22,7 @@ from app.modules.users.auth.api import router as auth_router
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     await redis_client.ping()
-    await asyncio.to_thread(ensure_bucket)
+    await asyncio.to_thread(ensure_buckets)
     yield
     await close_redis()
     await close_engine()

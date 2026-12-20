@@ -31,8 +31,8 @@ class TrackService:
         self.session = session
         self.tracks = TrackRepository(session)
         self.files = files
-        self.artists = ArtistService(session)
-        self.albums = AlbumService(session)
+        self.artists = ArtistService(session, files)
+        self.albums = AlbumService(session, files)
         self.genres = GenreService(session)
 
     async def get(self, user: User, track_id: int) -> Track:
@@ -94,9 +94,19 @@ class TrackService:
         await self.session.commit()
         return await self._reload(track_id)
 
+    async def set_image(self, track_id: int, image: BinaryIO) -> Track:
+        await self.files.attach_image(await self._get_any(track_id), image)
+        return await self._reload(track_id)
+
+    async def remove_image(self, track_id: int) -> Track:
+        await self.files.detach_image(await self._get_any(track_id))
+        return await self._reload(track_id)
+
     async def delete(self, track_id: int) -> None:
         track = await self._get_any(track_id)
         file_ids = [track_file.file_id for track_file in track.files]
+        if track.image_file_id is not None:
+            file_ids.append(track.image_file_id)
         await self.tracks.delete(track)
         await self.session.commit()
         for file_id in file_ids:

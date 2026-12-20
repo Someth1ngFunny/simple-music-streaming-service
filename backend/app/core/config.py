@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     s3_public_endpoint: str | None = None
     s3_region: str = "us-east-1"
     s3_bucket: str = "tracks"
+    s3_images_bucket: str = "images"
 
     redis_host: str = "localhost"
     redis_port: int = 6379
@@ -39,7 +40,8 @@ class Settings(BaseSettings):
     session_ttl_days: int = 30
     session_cookie_secure: bool = True
 
-    upload_max_size_mb: int = 200
+    audio_max_size_mb: int = 200
+    image_max_size_mb: int = 10
 
     frontend_url: Annotated[str, AfterValidator(lambda url: url.rstrip("/"))]
 

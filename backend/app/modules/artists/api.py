@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, UploadFile, status
 
 from app.modules.artists.dependencies import ArtistServiceDep
 from app.modules.artists.entity import ArtistCreate, ArtistRead, ArtistUpdate
@@ -42,3 +42,17 @@ async def update_artist(
 @router.delete("/{artist_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_artist(artist_id: int, artists: ArtistServiceDep, admin: AdminDep) -> None:
     await artists.delete(artist_id)
+
+
+@router.put("/{artist_id}/image")
+async def set_artist_image(
+    artist_id: int, file: UploadFile, artists: ArtistServiceDep, admin: AdminDep
+) -> ArtistRead:
+    return ArtistRead.model_validate(await artists.set_image(artist_id, file.file))
+
+
+@router.delete("/{artist_id}/image")
+async def remove_artist_image(
+    artist_id: int, artists: ArtistServiceDep, admin: AdminDep
+) -> ArtistRead:
+    return ArtistRead.model_validate(await artists.remove_image(artist_id))

@@ -4,6 +4,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.infrastructure.db.models import ArtistRole, TrackStatus
+from app.modules.files.entity import ImageUrl
 from app.modules.genres.entity import GenreRead
 
 TrackName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -93,6 +94,7 @@ class AlbumSummary(BaseModel):
 
     id: int
     name: str
+    image_url: ImageUrl
 
 
 class TrackArtistRead(BaseModel):
@@ -112,6 +114,7 @@ class TrackSummary(BaseModel):
 
 class TrackRead(TrackSummary):
     description: str | None
+    image_url: ImageUrl
     status: TrackStatus
     album: AlbumSummary | None
     artists: list[TrackArtistRead]

@@ -10,11 +10,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.db.models import User, UserRole
+from app.modules.files.service import FileService
 
 
 @pytest.fixture
 def session() -> AsyncMock:
     return AsyncMock(spec=AsyncSession)
+
+
+@pytest.fixture
+def files() -> AsyncMock:
+    return AsyncMock(spec=FileService)
 
 
 @pytest.fixture

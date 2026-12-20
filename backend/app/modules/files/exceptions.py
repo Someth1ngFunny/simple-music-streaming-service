@@ -18,5 +18,9 @@ class FileTooLargeError(PayloadTooLargeError):
     message = "File is too large"
 
 
+class NotImageError(UnsupportedMediaTypeError):
+    message = "File is not a supported image (jpeg, png, webp)"
+
+
 class NotAudioError(UnsupportedMediaTypeError):
     message = "File is not a supported audio format (mp3, flac, ogg, opus, wav)"

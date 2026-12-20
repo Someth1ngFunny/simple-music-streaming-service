@@ -60,6 +60,9 @@ class Track(Base):
         ForeignKey("albums.id", ondelete="SET NULL"), index=True
     )
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    image_file_id: Mapped[int | None] = mapped_column(
+        ForeignKey("files.id", ondelete="SET NULL")
+    )
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     duration_ms: Mapped[int] = mapped_column(Integer)
@@ -71,6 +74,7 @@ class Track(Base):
     )
 
     album: Mapped[Album | None] = relationship(lazy="raise")
+    image: Mapped[File | None] = relationship(lazy="raise")
     artists: Mapped[list["TrackArtist"]] = relationship(
         lazy="raise",
         cascade="all, delete-orphan",

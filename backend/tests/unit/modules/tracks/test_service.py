@@ -148,3 +148,13 @@ async def test_stream_url_without_audio_raises(service, make_user):
 
     with pytest.raises(TrackAudioMissingError):
         await service.stream_url(make_user(), 1)
+
+
+async def test_delete_also_deletes_track_image(service, files):
+    service.tracks.get_by_id.return_value = Track(
+        id=1, image_file_id=20, files=[TrackFile(kind=TrackFileKind.ORIGINAL, file_id=10)]
+    )
+
+    await service.delete(1)
+
+    assert [c.args[0] for c in files.delete.await_args_list] == [10, 20]
