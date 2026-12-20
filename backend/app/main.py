@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -8,10 +8,12 @@ from app.core.exception_handlers import register_exception_handlers
 from app.infrastructure.db.session import close_engine
 from app.infrastructure.redis.session import close_redis, redis_client
 from app.infrastructure.s3.session import ensure_bucket
+from app.modules.users.api import router as users_router
+from app.modules.users.auth.api import router as auth_router
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     await redis_client.ping()
     await asyncio.to_thread(ensure_bucket)
     yield
@@ -21,6 +23,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(lifespan=lifespan)
 register_exception_handlers(app)
+app.include_router(auth_router)
+app.include_router(users_router)
 
 
 @app.get("/health")

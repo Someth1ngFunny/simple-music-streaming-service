@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from sqlalchemy.exc import IntegrityError
@@ -44,13 +44,12 @@ class UserService:
             await self.session.commit()
         return user
 
-    async def delete(self, user_id: int) -> None:
-        user = await self.get(user_id)
-        await self.users.delete(user)
+    async def set_password(self, user: User, password: str) -> None:
+        user.password_hash = await hash_password(password)
         await self.session.commit()
 
     @asynccontextmanager
-    async def _unique_email(self) -> AsyncIterator[None]:
+    async def _unique_email(self) -> AsyncGenerator[None]:
         try:
             yield
         except IntegrityError as error:

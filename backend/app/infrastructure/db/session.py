@@ -6,7 +6,7 @@ SessionFactory  - makes a new AsyncSession; one session = one unit of work
 get_session     - FastAPI dependency: gives a session to a route, closes it after.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -35,7 +35,7 @@ SessionFactory = async_sessionmaker(
 )
 
 
-async def get_session() -> AsyncIterator[AsyncSession]:
+async def get_session() -> AsyncGenerator[AsyncSession]:
     """FastAPI dependency: `session: AsyncSession = Depends(get_session)`.
 
     Does not commit: the service decides when the unit of work is done

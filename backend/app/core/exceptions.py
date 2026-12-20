@@ -5,6 +5,14 @@ class AppError(Exception):
         super().__init__(message or self.message)
 
 
+class UnauthorizedError(AppError):
+    message = "Not authenticated"
+
+
+class ForbiddenError(AppError):
+    message = "Forbidden"
+
+
 class NotFoundError(AppError):
     message = "Not found"
 

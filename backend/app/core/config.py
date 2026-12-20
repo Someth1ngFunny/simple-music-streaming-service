@@ -34,5 +34,8 @@ class Settings(BaseSettings):
     redis_db: int = 0
     redis_max_connections: int = 20
 
+    session_ttl_days: int = 30
+    session_cookie_secure: bool = True
+
 
 settings = Settings()
