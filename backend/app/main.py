@@ -10,6 +10,7 @@ from app.infrastructure.redis.session import close_redis, redis_client
 from app.infrastructure.s3.session import ensure_bucket
 from app.modules.albums.api import router as albums_router
 from app.modules.artists.api import router as artists_router
+from app.modules.genres.api import router as genres_router
 from app.modules.users.api import router as users_router
 from app.modules.users.auth.api import router as auth_router
 
@@ -29,6 +30,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(artists_router)
 app.include_router(albums_router)
+app.include_router(genres_router)
 
 
 @app.get("/health")
