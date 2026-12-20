@@ -28,5 +28,11 @@ class Settings(BaseSettings):
     s3_region: str = "us-east-1"
     s3_bucket: str = "tracks"
 
+    redis_host: str = "localhost"
+    redis_port: int = 6379
+    redis_password: SecretStr
+    redis_db: int = 0
+    redis_max_connections: int = 20
+
 
 settings = Settings()
