@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +22,13 @@ class ArtistService:
         if artist is None:
             raise ArtistNotFoundError
         return artist
+
+    async def get_many(self, artist_ids: Collection[int]) -> Sequence[Artist]:
+        unique_ids = set(artist_ids)
+        artists = await self.artists.get_by_ids(unique_ids)
+        if len(artists) != len(unique_ids):
+            raise ArtistNotFoundError
+        return artists
 
     async def list(self, search: str | None, limit: int, offset: int) -> Sequence[Artist]:
         return await self.artists.list(search, limit, offset)

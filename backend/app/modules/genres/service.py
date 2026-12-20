@@ -27,8 +27,9 @@ class GenreService:
         return genre
 
     async def get_many(self, genre_ids: Collection[int]) -> Sequence[Genre]:
-        genres = await self.genres.get_by_ids(set(genre_ids))
-        if len(genres) != len(set(genre_ids)):
+        unique_ids = set(genre_ids)
+        genres = await self.genres.get_by_ids(unique_ids)
+        if len(genres) != len(unique_ids):
             raise GenreNotFoundError
         return genres
 

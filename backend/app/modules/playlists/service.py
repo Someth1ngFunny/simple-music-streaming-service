@@ -9,16 +9,18 @@ from app.modules.playlists.entity import PlaylistCreate, PlaylistUpdate
 from app.modules.playlists.exceptions import (
     PlaylistNotFoundError,
     TrackAlreadyInPlaylistError,
-    TrackNotFoundError,
     TrackNotInPlaylistError,
 )
 from app.modules.playlists.repository import PlaylistRepository
+from app.modules.tracks.exceptions import TrackNotFoundError
+from app.modules.tracks.service import TrackService
 
 
 class PlaylistService:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, tracks: TrackService) -> None:
         self.session = session
         self.playlists = PlaylistRepository(session)
+        self.tracks = tracks
 
     async def list(self, user: User, limit: int, offset: int) -> Sequence[Playlist]:
         return await self.playlists.list_for_user(user.id, limit, offset)
@@ -45,6 +47,7 @@ class PlaylistService:
 
     async def add_track(self, user: User, playlist_id: int, track_id: int) -> Playlist:
         await self._get_owned(user, playlist_id)
+        await self.tracks.get(user, track_id)
         position = await self.playlists.next_position(playlist_id)
         try:
             await self.playlists.add_entry(

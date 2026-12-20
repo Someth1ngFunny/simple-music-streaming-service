@@ -5,10 +5,6 @@ class PlaylistNotFoundError(NotFoundError):
     message = "Playlist not found"
 
 
-class TrackNotFoundError(NotFoundError):
-    message = "Track not found"
-
-
 class TrackAlreadyInPlaylistError(ConflictError):
     message = "Track is already in this playlist"
 

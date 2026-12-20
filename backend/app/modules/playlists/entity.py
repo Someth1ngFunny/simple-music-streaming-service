@@ -3,6 +3,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from app.modules.tracks.entity import TrackSummary
+
 PlaylistName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
@@ -16,14 +18,6 @@ class PlaylistUpdate(BaseModel):
 
 class PlaylistTrackAdd(BaseModel):
     track_id: int
-
-
-class TrackSummary(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    duration_ms: int
 
 
 class PlaylistTrackRead(BaseModel):
