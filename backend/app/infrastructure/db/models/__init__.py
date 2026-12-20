@@ -2,7 +2,7 @@ from app.infrastructure.db.models.album import Album
 from app.infrastructure.db.models.artist import Artist
 from app.infrastructure.db.models.file import File
 from app.infrastructure.db.models.genre import Genre
-from app.infrastructure.db.models.group import Group, GroupTrack
+from app.infrastructure.db.models.playlist import Playlist, PlaylistTrack
 from app.infrastructure.db.models.track import (
     ArtistRole,
     Track,
@@ -20,8 +20,8 @@ __all__ = [
     "ArtistRole",
     "File",
     "Genre",
-    "Group",
-    "GroupTrack",
+    "Playlist",
+    "PlaylistTrack",
     "Track",
     "TrackArtist",
     "TrackFile",

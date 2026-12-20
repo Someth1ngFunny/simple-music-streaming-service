@@ -11,7 +11,7 @@ from app.infrastructure.s3.session import ensure_bucket
 from app.modules.albums.api import router as albums_router
 from app.modules.artists.api import router as artists_router
 from app.modules.genres.api import router as genres_router
-from app.modules.groups.api import router as groups_router
+from app.modules.playlists.api import router as playlists_router
 from app.modules.users.api import router as users_router
 from app.modules.users.auth.api import router as auth_router
 
@@ -32,7 +32,7 @@ app.include_router(users_router)
 app.include_router(artists_router)
 app.include_router(albums_router)
 app.include_router(genres_router)
-app.include_router(groups_router)
+app.include_router(playlists_router)
 
 
 @app.get("/health")

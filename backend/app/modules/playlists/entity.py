@@ -3,18 +3,18 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-GroupName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+PlaylistName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
-class GroupCreate(BaseModel):
-    name: GroupName
+class PlaylistCreate(BaseModel):
+    name: PlaylistName
 
 
-class GroupUpdate(BaseModel):
-    name: GroupName | None = None
+class PlaylistUpdate(BaseModel):
+    name: PlaylistName | None = None
 
 
-class GroupTrackAdd(BaseModel):
+class PlaylistTrackAdd(BaseModel):
     track_id: int
 
 
@@ -26,7 +26,7 @@ class TrackSummary(BaseModel):
     duration_ms: int
 
 
-class GroupTrackRead(BaseModel):
+class PlaylistTrackRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     track: TrackSummary
@@ -34,7 +34,7 @@ class GroupTrackRead(BaseModel):
     added_at: datetime
 
 
-class GroupRead(BaseModel):
+class PlaylistRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -42,5 +42,5 @@ class GroupRead(BaseModel):
     created_at: datetime
 
 
-class GroupDetail(GroupRead):
-    tracks: list[GroupTrackRead]
+class PlaylistDetail(PlaylistRead):
+    tracks: list[PlaylistTrackRead]
