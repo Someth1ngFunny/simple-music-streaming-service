@@ -8,4 +8,5 @@ os.environ.update(
     S3_ACCESS_KEY="test",
     S3_SECRET_KEY="test-secret",
     REDIS_PASSWORD="test",
+    FRONTEND_URL="http://localhost:3000",
 )

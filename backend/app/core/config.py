@@ -6,7 +6,9 @@ A missing required variable stops the app at startup with a clear error,
 instead of failing later on the first request.
 """
 
-from pydantic import SecretStr
+from typing import Annotated
+
+from pydantic import AfterValidator, SecretStr
 from pydantic_settings import BaseSettings
 
 
@@ -38,6 +40,8 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = True
 
     upload_max_size_mb: int = 200
+
+    frontend_url: Annotated[str, AfterValidator(lambda url: url.rstrip("/"))]
 
 
 settings = Settings()
