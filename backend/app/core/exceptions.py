@@ -1,0 +1,13 @@
+class AppError(Exception):
+    message = "Application error"
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message or self.message)
+
+
+class NotFoundError(AppError):
+    message = "Not found"
+
+
+class ConflictError(AppError):
+    message = "Conflict"
