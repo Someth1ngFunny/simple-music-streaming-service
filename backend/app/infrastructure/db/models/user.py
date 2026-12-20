@@ -1,10 +1,10 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum, Identity, String, func
+from sqlalchemy import DateTime, Identity, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.infrastructure.db.base import Base
+from app.infrastructure.db.base import Base, pg_enum
 
 
 class UserRole(StrEnum):
@@ -20,8 +20,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     username: Mapped[str] = mapped_column(String(50))
     role: Mapped[UserRole] = mapped_column(
-        Enum(UserRole, name="user_role", values_callable=lambda roles: [r.value for r in roles]),
-        server_default=UserRole.USER.value,
+        pg_enum(UserRole, "user_role"), server_default=UserRole.USER.value
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
