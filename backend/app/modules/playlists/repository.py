@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.infrastructure.db.models import Playlist, PlaylistTrack
+from app.modules.tracks.repository import LOAD_RELATIONS as TRACK_RELATIONS
 
 
 class PlaylistRepository:
@@ -18,7 +19,11 @@ class PlaylistRepository:
         return await self.session.scalar(
             select(Playlist)
             .where(Playlist.id == playlist_id)
-            .options(selectinload(Playlist.tracks).selectinload(PlaylistTrack.track))
+            .options(
+                selectinload(Playlist.tracks)
+                .selectinload(PlaylistTrack.track)
+                .options(*TRACK_RELATIONS)
+            )
             .execution_options(populate_existing=True)
         )
 
