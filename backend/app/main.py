@@ -7,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
+from app.core.logging import setup_logging
+from app.core.middleware import log_requests
 from app.infrastructure.db.session import close_engine
 from app.infrastructure.redis.session import close_redis, redis_client
 from app.infrastructure.s3.session import ensure_buckets
@@ -17,6 +19,8 @@ from app.modules.playlists.api import router as playlists_router
 from app.modules.tracks.api import router as tracks_router
 from app.modules.users.api import router as users_router
 from app.modules.users.auth.api import router as auth_router
+
+setup_logging(settings.log_level)
 
 
 @asynccontextmanager
@@ -29,6 +33,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+app.middleware("http")(log_requests)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url],

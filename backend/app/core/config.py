@@ -6,13 +6,15 @@ A missing required variable stops the app at startup with a clear error,
 instead of failing later on the first request.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, SecretStr
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_user: str
