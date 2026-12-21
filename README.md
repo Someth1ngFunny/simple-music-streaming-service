@@ -42,6 +42,10 @@ docker compose --env-file .env up -d
 
 All the the docs about the project can be found inside `docs/` folder.
 
+The User flow:
+
+![user flow](./docs/user_flow.png)
+
 The DB diagram:
 
 ![db diagram](./docs/db_diagram.png)
