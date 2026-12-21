@@ -52,10 +52,10 @@ services:
     build: ./backend
     ports:
       - "${BACKEND_PORT:-8030}:8000"
-    env_file:
+    env_file: &backend-env-file
       - path: ./backend/.env
         required: false
-    environment:
+    environment: &backend-env
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: ${POSTGRES_USER}
@@ -78,6 +78,18 @@ services:
       s3:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Applies database migrations and exits; the backend starts only after it succeeds
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    env_file: *backend-env-file
+    environment: *backend-env
+    depends_on:
+      postgres:
         condition: service_healthy
 
   frontend:
